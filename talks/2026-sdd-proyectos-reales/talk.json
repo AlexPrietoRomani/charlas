@@ -7,7 +7,7 @@
   "engine": "python-deck",
   "entry": "index.html",
   "cover": "assets/cover.svg",
-  "slides_count": 27,
+  "slides_count": 28,
   "duration_min": 120,
   "tags": ["SDD", "ODD", "EGM", "Web", "Data Science", "project-suite"]
 }

@@ -37,6 +37,7 @@ Ejemplo de Integración:
 import argparse
 import importlib.util
 import json
+import shutil
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -224,6 +225,33 @@ def _render_segments(blocks: list[dict[str, Any]]) -> str:
     return "\n".join(segments)
 
 
+def _copy_web_demos(out_dir: Path) -> None:
+    """
+    Copia los demos web estáticos (`sdd-buscaminas` y `vibe-doom`) al output.
+
+    Limpia previamente `out_dir / "demos"` si existe para garantizar
+    idempotencia entre compilaciones sucesivas.
+
+    Args:
+        out_dir (Path): Directorio raíz de salida de la presentación.
+    """
+    demos_dir = out_dir / "demos"
+    if demos_dir.exists():
+        shutil.rmtree(demos_dir)
+
+    buscaminas_src = REPO_ROOT / "demos" / "sdd-buscaminas"
+    buscaminas_dst = demos_dir / "buscaminas"
+    buscaminas_dst.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(buscaminas_src / "index.html", buscaminas_dst / "index.html")
+    shutil.copytree(buscaminas_src / "css", buscaminas_dst / "css")
+    shutil.copytree(buscaminas_src / "js", buscaminas_dst / "js")
+
+    doom_src = REPO_ROOT / "demos" / "vibe-doom" / "doom.html"
+    doom_dst = demos_dir / "doom"
+    doom_dst.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(doom_src, doom_dst / "doom.html")
+
+
 def build_deck(output_dir: Path | str | None = None) -> Path:
     """
     Compila la presentación HTML autocontenida de la charla.
@@ -296,6 +324,7 @@ def build_deck(output_dir: Path | str | None = None) -> Path:
     index_path = out_dir / "index.html"
     index_path.write_text(html, encoding="utf-8")
     (out_dir / "presentacion.html").write_text(html, encoding="utf-8")
+    _copy_web_demos(out_dir)
     return index_path
 
 

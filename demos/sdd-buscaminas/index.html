@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buscaminas Zero-Install</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/timer.js"></script>
+  <script defer src="js/engine.js"></script>
+  <script defer src="js/uiController.js"></script>
+</head>
+<body>
+  <main id="app" class="app">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">💣</span>
+        <h1 class="app-title">Buscaminas</h1>
+      </div>
+
+      <div class="header-controls">
+        <label class="sr-only" for="difficulty-select">Dificultad</label>
+        <select id="difficulty-select" class="select-control" aria-label="Seleccionar dificultad">
+          <option value="easy">Fácil (9×9)</option>
+          <option value="medium">Medio (16×16)</option>
+          <option value="hard">Difícil (16×30)</option>
+          <option value="custom">Personalizado</option>
+        </select>
+
+        <button id="custom-btn" type="button" class="btn btn-secondary" title="Configurar tablero personalizado">
+          Ajustes
+        </button>
+
+        <button id="records-btn" type="button" class="btn btn-secondary">
+          Récords
+        </button>
+
+        <button id="theme-toggle" type="button" class="btn btn-icon" aria-label="Cambiar a tema claro" title="Cambiar tema">
+          ☀️
+        </button>
+      </div>
+    </header>
+
+    <section class="hud" aria-label="Estado de la partida">
+      <div class="hud-counter" aria-label="Minas restantes">
+        <span class="hud-label">Minas</span>
+        <output id="mines-counter" class="hud-digits">010</output>
+      </div>
+
+      <button id="reset-btn" type="button" class="hud-reset" aria-label="Reiniciar partida" title="Reiniciar (R)">
+        🙂
+      </button>
+
+      <div class="hud-counter" aria-label="Tiempo transcurrido">
+        <span class="hud-label">Tiempo</span>
+        <output id="timer-counter" class="hud-digits">000</output>
+      </div>
+    </section>
+
+    <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+    <section class="board-wrapper" aria-label="Tablero de Buscaminas">
+      <div id="board" class="board" role="grid" aria-label="Tablero de juego"></div>
+    </section>
+
+    <footer class="app-footer">
+      <span>Clic izq: revelar / chord</span>
+      <span aria-hidden="true">·</span>
+      <span>Clic der o <kbd>F</kbd>: bandera</span>
+      <span aria-hidden="true">·</span>
+      <span><kbd>Flechas</kbd> + <kbd>Enter</kbd>/<kbd>Espacio</kbd></span>
+      <span aria-hidden="true">·</span>
+      <span><kbd>R</kbd>: reiniciar</span>
+    </footer>
+  </main>
+
+  <div id="custom-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="custom-modal-title">
+    <div class="modal-backdrop" data-close-modal="custom-modal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="custom-modal-title">Tablero personalizado</h2>
+        <button type="button" class="btn btn-icon btn-close" data-close-modal="custom-modal" aria-label="Cerrar modal">✕</button>
+      </div>
+      <form id="custom-form" class="modal-body" novalidate>
+        <div class="form-grid">
+          <label class="form-field">
+            <span>Filas (5–30)</span>
+            <input id="custom-rows" type="number" min="5" max="30" value="12" required>
+          </label>
+          <label class="form-field">
+            <span>Columnas (5–40)</span>
+            <input id="custom-cols" type="number" min="5" max="40" value="12" required>
+          </label>
+          <label class="form-field">
+            <span>Minas</span>
+            <input id="custom-mines" type="number" min="1" max="1191" value="20" required>
+          </label>
+        </div>
+        <p id="custom-mines-hint" class="form-hint">Máximo permitido: 135 minas</p>
+        <p id="custom-error" class="form-error hidden" role="alert"></p>
+        <div class="modal-actions">
+          <button id="custom-cancel-btn" type="button" class="btn btn-secondary" data-close-modal="custom-modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Jugar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="records-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="records-modal-title">
+    <div class="modal-backdrop" data-close-modal="records-modal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="records-modal-title">Mejores tiempos</h2>
+        <button type="button" class="btn btn-icon btn-close" data-close-modal="records-modal" aria-label="Cerrar modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <ul class="records-list">
+          <li class="record-item">
+            <span class="record-diff">Fácil (9×9)</span>
+            <span id="record-easy" class="record-time">--</span>
+          </li>
+          <li class="record-item">
+            <span class="record-diff">Medio (16×16)</span>
+            <span id="record-medium" class="record-time">--</span>
+          </li>
+          <li class="record-item">
+            <span class="record-diff">Difícil (16×30)</span>
+            <span id="record-hard" class="record-time">--</span>
+          </li>
+        </ul>
+        <div class="modal-actions">
+          <button id="clear-records-btn" type="button" class="btn btn-danger">Limpiar récords</button>
+          <button id="records-close-btn" type="button" class="btn btn-primary" data-close-modal="records-modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
