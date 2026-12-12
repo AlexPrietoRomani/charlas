@@ -1,0 +1,13 @@
+# Entorno y temporales
+.env
+.DS_Store
+Thumbs.db
+*.log
+
+# Archivos de trabajo locales de project-suite (version_working_files = no)
+docs/task/
+docs/plan/
+docs/logs/
+CLAUDE.md
+AGENTS.md
+.project-suite/
