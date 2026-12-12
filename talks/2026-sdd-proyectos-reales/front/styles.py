@@ -316,6 +316,37 @@ table.cmp td.k { font-weight: 600; color: var(--ink); }
 .grow-bar { animation: growb 1.4s cubic-bezier(.25,.9,.3,1) both; transform-origin: left; }
 @keyframes growb { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .node-label { font-family: var(--font-mono); font-size: 15px; font-weight: 600; }
+
+/* ---- Comparativa interactiva de demos (iframes 16:9) ---- */
+.demo-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+  height: 100%; min-height: 0; align-items: stretch;
+}
+.demo-card {
+  display: flex; flex-direction: column; padding: 16px 20px;
+  height: 100%; min-height: 0;
+}
+.demo-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin-bottom: 10px; flex-shrink: 0;
+}
+.demo-head h3 { margin-bottom: 0; font-size: 19px; }
+.demo-link {
+  font-family: var(--font-mono); font-size: 12.5px; font-weight: 600;
+  color: var(--cobalt); background: var(--cobalt-soft);
+  border: 1px solid #BFDBFE; border-radius: 999px;
+  padding: 5px 12px; text-decoration: none; white-space: nowrap;
+  transition: background .2s, color .2s;
+}
+.demo-link:hover { background: var(--cobalt); color: #FFFFFF; }
+.demo-frame-wrap {
+  flex: 1; min-height: 220px; border: 1px solid var(--border);
+  border-radius: 10px; overflow: hidden; background: #0F172A;
+  margin-bottom: 10px;
+}
+.demo-frame { width: 100%; height: 100%; border: 0; display: block; }
+.demo-list { padding-left: 18px; margin: 0; flex-shrink: 0; }
+.demo-list li { font-size: 14.5px; line-height: 1.4; margin-bottom: 4px; color: var(--sub); }
 """
 
 ENGINE_JS = """

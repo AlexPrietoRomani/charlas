@@ -428,7 +428,52 @@ FEATURES_HONESTAS = [tenure_months, monthly_spend,
 """,
     },
     {
-        "id": "27-cierre",
+        "id": "27-demos-comparativa",
+        "block": 5,
+        "kicker": "Bloque 5 · min 115–118",
+        "title": "Comparativa interactiva: Con SDD vs Sin SDD",
+        "sub": "Dos juegos HTML5 reales y jugables en vivo: arquitectura trazable con project-suite frente a entrega monolítica ad-hoc.",
+        "body": """
+<div class="demo-grid">
+  <div class="card accent-emerald demo-card frag" data-step="1">
+    <div class="demo-head">
+      <div>
+        <span class="num" style="margin-bottom:2px; color:var(--emerald)">Con SDD (project-suite)</span>
+        <h3>Buscaminas Zero-Install</h3>
+      </div>
+      <a class="demo-link" href="demos/buscaminas/index.html" target="_blank" rel="noopener">Pantalla completa &nearr;</a>
+    </div>
+    <div class="demo-frame-wrap">
+      <iframe class="demo-frame" src="demos/buscaminas/index.html" title="Demo interactivo Buscaminas construido con SDD y project-suite" loading="lazy"></iframe>
+    </div>
+    <ul class="demo-list">
+      <li><strong>Spec + AGENTS.md:</strong> requisitos, reglas y tablero de tareas antes del código.</li>
+      <li><strong>Arquitectura modular:</strong> 4 módulos JS separados (<code>storage</code>, <code>timer</code>, <code>engine</code>, <code>uiController</code>) + CSS propio.</li>
+      <li><strong>Verificación DoD:</strong> suite de tests unitarios (<code>tests/unit/</code>) y runner reproducible sin servidor.</li>
+    </ul>
+  </div>
+  <div class="card accent-amber demo-card frag" data-step="2">
+    <div class="demo-head">
+      <div>
+        <span class="num" style="margin-bottom:2px; color:var(--amber)">Sin SDD (Vibe Coding)</span>
+        <h3>DOOM HTML5</h3>
+      </div>
+      <a class="demo-link" href="demos/doom/doom.html" target="_blank" rel="noopener">Pantalla completa &nearr;</a>
+    </div>
+    <div class="demo-frame-wrap">
+      <iframe class="demo-frame" src="demos/doom/doom.html" title="Demo interactivo DOOM HTML5 construido sin SDD" loading="lazy"></iframe>
+    </div>
+    <ul class="demo-list">
+      <li><strong>Iteración ad-hoc:</strong> construido directo por prompts sin contrato ni trazabilidad fase-tarea.</li>
+      <li><strong>Bundle monolítico:</strong> todo empaquetado en un único <code>doom.html</code> (~3,170 líneas inline).</li>
+      <li><strong>Sin gate DoD:</strong> rápido para prototipar, pero opaco para auditar o mantener a largo plazo.</li>
+    </ul>
+  </div>
+</div>
+""",
+    },
+    {
+        "id": "28-cierre",
         "block": 5,
         "layout": "divider",
         "kicker": "BLOQUE 5 · CIERRE · 115–120 MIN",

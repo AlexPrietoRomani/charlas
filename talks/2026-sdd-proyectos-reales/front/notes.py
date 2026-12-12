@@ -304,7 +304,16 @@ NOTES = {
             "<ul><li>Señala demos/sdd-churn-leakage para quien quiera reproducir las tres prácticas en casa.</li></ul>"
         ),
     },
-    "27-cierre": {
+    "27-demos-comparativa": {
+        "time": "min 115–118 · Bloque 5 (100–120')",
+        "body": (
+            "<p><strong>[115:00] Comparativa interactiva en vivo (3').</strong> Ambos juegos funcionan directo dentro de la slide.</p>"
+            "<ul><li><strong>Izquierda (Con SDD · Buscaminas):</strong> muestra la separación limpia en módulos JS, la spec previa y la suite de tests unitarios bajo <code>project-suite</code>.</li>"
+            "<li><strong>Derecha (Sin SDD · DOOM HTML5):</strong> impresionante como prototipo rápido, pero un monolito de más de 3,000 líneas en un solo <code>doom.html</code> sin gate DoD.</li>"
+            "<li>Si quieres jugar o inspeccionar más cómodo, usa el enlace <strong>Pantalla completa</strong> de cada tarjeta.</li></ul>"
+        ),
+    },
+    "28-cierre": {
         "time": "min 115–120 · Bloque 5 (100–120')",
         "body": (
             "<p><strong>[115:00] Cierre y Q&amp;A (5').</strong> Frase final: 'la especificación es el contrato; la verificación, la inversión; "
