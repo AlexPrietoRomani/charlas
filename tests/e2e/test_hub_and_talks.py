@@ -166,6 +166,8 @@ def test_ephemeral_http_server_serves_hub_index(built_site_server: str) -> None:
         "/",
         "/talks.json",
         "/2026-sdd-proyectos-reales/",
+        "/2026-sdd-proyectos-reales/demos/buscaminas/index.html",
+        "/2026-sdd-proyectos-reales/demos/doom/doom.html",
         "/2026-forecasting-ia/",
         "/2026-falsa-alarma/",
     )
@@ -303,6 +305,82 @@ def test_user_e2e_hub_filters_and_both_talks(built_site_server: str) -> None:
             context.close()
             browser.close()
 
+    assert page_errors == [], f"Se detectaron errores JS en página: {page_errors}"
+    assert failed_responses == [], (
+        f"Se detectaron respuestas HTTP >= 400 en localhost: {failed_responses}"
+    )
+
+
+def test_user_e2e_sdd_embedded_web_demos(built_site_server: str) -> None:
+    """
+    Verifica en Chromium que la slide 27 de `2026-sdd-proyectos-reales` incrusta
+    ambos demos web y que Buscaminas y DOOM cargan con HTTP 200, sin errores de
+    consola ni página y renderizan su DOM/canvas.
+    """
+    page_errors: list[str] = []
+    console_errors: list[str] = []
+    failed_responses: list[str] = []
+
+    def _record_console_error(msg: object) -> None:
+        if getattr(msg, "type", "") == "error":
+            console_errors.append(getattr(msg, "text", str(msg)))
+
+    def _record_failed_response(response: object) -> None:
+        url = getattr(response, "url", "")
+        status = getattr(response, "status", 0)
+        if LOCAL_HOST in url and status >= 400:
+            failed_responses.append(f"{status} {url}")
+
+    with sync_playwright() as playwright:
+        browser = _launch_chromium(playwright)
+        context = browser.new_context(viewport={"width": 1280, "height": 800})
+        page = context.new_page()
+        page.on("pageerror", lambda exc: page_errors.append(str(exc)))
+        page.on("console", _record_console_error)
+        page.on("response", _record_failed_response)
+
+        try:
+            # 1. Verifica que la slide 27 declara los dos iframes esperados.
+            deck_response = page.goto(
+                f"{built_site_server}/2026-sdd-proyectos-reales/",
+                wait_until="domcontentloaded",
+            )
+            assert deck_response is not None and deck_response.status == 200
+            slide_27 = page.locator('section.slide[data-index="27"]')
+            expect(
+                slide_27.locator('iframe[src="demos/buscaminas/index.html"]')
+            ).to_have_count(1)
+            expect(
+                slide_27.locator('iframe[src="demos/doom/doom.html"]')
+            ).to_have_count(1)
+
+            # 2. Carga Buscaminas y verifica su tablero renderizado.
+            mines_response = page.goto(
+                f"{built_site_server}/2026-sdd-proyectos-reales/demos/buscaminas/index.html",
+                wait_until="domcontentloaded",
+            )
+            assert mines_response is not None and mines_response.status == 200
+            expect(page.locator("#board")).to_be_visible()
+            expect(page.locator("#board .cell")).to_have_count(81)
+
+            # 3. Carga DOOM HTML5 y verifica su canvas activo.
+            doom_response = page.goto(
+                f"{built_site_server}/2026-sdd-proyectos-reales/demos/doom/doom.html",
+                wait_until="domcontentloaded",
+            )
+            assert doom_response is not None and doom_response.status == 200
+            doom_canvas = page.locator("canvas#game")
+            expect(doom_canvas).to_be_visible()
+            expect(doom_canvas).to_have_attribute("width", "480")
+            expect(doom_canvas).to_have_attribute("height", "300")
+            canvas_box = doom_canvas.bounding_box()
+            assert canvas_box is not None
+            assert canvas_box["width"] > 0 and canvas_box["height"] > 0
+        finally:
+            context.close()
+            browser.close()
+
+    assert console_errors == [], f"Se detectaron console.error: {console_errors}"
     assert page_errors == [], f"Se detectaron errores JS en página: {page_errors}"
     assert failed_responses == [], (
         f"Se detectaron respuestas HTTP >= 400 en localhost: {failed_responses}"

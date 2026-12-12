@@ -53,7 +53,7 @@ SHARED_CHARTJS_PATH: Path = (
     REPO_ROOT / "shared" / "python_deck" / "assets" / "chart.umd.min.js"
 )
 
-EXPECTED_SLIDES_COUNT: int = 27
+EXPECTED_SLIDES_COUNT: int = 28
 EXPECTED_BLOCKS: tuple[int, ...] = (1, 2, 3, 4, 5)
 EXPECTED_CHARTS: tuple[str, ...] = ("coste_verificacion", "caso_auc")
 
@@ -146,7 +146,7 @@ def test_manifest_and_talk_assets_valid() -> None:
 
 def test_front_modules_expose_required_content() -> None:
     """
-    Comprueba que los módulos `front/` exponen las 24 diapositivas, 5 bloques,
+    Comprueba que los módulos `front/` exponen las 28 diapositivas, 5 bloques,
     notas con tiempos y las dos especificaciones Chart.js.
     """
     build_module = _load_talk_build_module()
@@ -207,7 +207,7 @@ def test_user_simulation_build_deck_to_output_dir(tmp_path: Path) -> None:
     assert "Aplicación de SDD en proyectos reales" in html_text
     assert "chart.umd.min.js" in html_text or "Chart.defaults" in html_text
 
-    # data-index: 24 secciones 1..24 y ninguna fuera de rango
+    # data-index: 28 secciones 1..28 y ninguna fuera de rango
     indexes = re.findall(r'<section class="slide[^"]*" data-index="(\d+)"', html_text)
     assert [int(i) for i in indexes] == list(range(1, EXPECTED_SLIDES_COUNT + 1))
     assert f'data-index="{EXPECTED_SLIDES_COUNT}"' in html_text
@@ -281,6 +281,20 @@ def test_user_simulation_build_deck_to_output_dir(tmp_path: Path) -> None:
         assert chart_name in specs
         assert f'data-chart="{chart_name}"' in html_text
 
+    # Slide 27: comparativa interactiva con ambos demos web en iframe
+    assert "27-demos-comparativa" in html_text
+    assert '<iframe class="demo-frame" src="demos/buscaminas/index.html"' in html_text
+    assert '<iframe class="demo-frame" src="demos/doom/doom.html"' in html_text
+
+    expected_demo_files = (
+        out_dir / "demos" / "buscaminas" / "index.html",
+        out_dir / "demos" / "buscaminas" / "css" / "styles.css",
+        out_dir / "demos" / "buscaminas" / "js" / "engine.js",
+        out_dir / "demos" / "doom" / "doom.html",
+    )
+    for demo_file in expected_demo_files:
+        assert demo_file.is_file(), f"Falta el activo del demo web: {demo_file}"
+
     # Ausencia de errores de compilación comunes
     assert "Traceback" not in html_text
     assert "__CSS__" not in html_text and "__ENGINE__" not in html_text
@@ -306,6 +320,8 @@ def test_user_simulation_cli_proxy_output_dir(tmp_path: Path) -> None:
     presentation_path = cli_out_dir / "presentacion.html"
     assert index_path.is_file()
     assert presentation_path.is_file()
+    assert (cli_out_dir / "demos" / "buscaminas" / "index.html").is_file()
+    assert (cli_out_dir / "demos" / "doom" / "doom.html").is_file()
     assert index_path.stat().st_size > MIN_HTML_BYTES
 
     html_text = index_path.read_text(encoding="utf-8")
